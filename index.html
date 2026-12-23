@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قائمة المحل</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#17120f;color:#f8efe2;min-height:100vh;--a:#e9b44c;transition:background .5s}
+main{max-width:460px;margin:auto;padding:28px 16px 48px;text-align:center}
+.logo{width:112px;height:112px;margin:auto;border-radius:50%;border:2px solid var(--a);display:grid;place-items:center;font-size:2.6rem;background:rgba(255,255,255,.06);animation:float 4s ease-in-out infinite}
+h1{margin:14px 0 6px;font-size:1.6rem}
+.code{color:var(--a);margin-bottom:20px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;width:100%;border-radius:18px;padding:15px;margin-bottom:12px;background:rgba(255,255,255,.09);backdrop-filter:blur(12px);transition:transform .15s}
+button:active{transform:scale(.95)}
+button.main{background:linear-gradient(120deg,#e9b44c,#c8642d,#e9b44c);background-size:200%;color:#1b110a;font-size:1.35rem;font-weight:800;padding:22px;animation:shine 4s linear infinite}
+.view{display:none}
+.view.on{display:block;animation:up .4s both}
+.tabs{display:flex;gap:8px}
+.tabs button{padding:11px 4px}
+.tabs button.on{background:var(--a);color:#17120f;font-weight:700}
+button.item{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--a);animation:up .4s both}
+.item span{font-size:2rem}
+body[data-t=coffee]{background:#2a1a10;--a:#d9a066}
+body[data-t=sweet]{background:#321523;--a:#f4a6bd}
+body[data-t=juice]{background:#10291b;--a:#ffb02e}
+dialog{margin:auto auto 0;width:100%;max-width:460px;border:0;border-radius:26px 26px 0 0;background:#fff8ef;color:#241811;padding:24px;text-align:center}
+dialog[open]{animation:up .35s both}
+dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+dialog p{line-height:1.9;margin:8px 0}
+dialog button{background:#241811;color:#fff;margin:12px 0 0}
+#toast{position:fixed;bottom:20px;left:16px;right:16px;text-align:center;background:#fff;color:#111;border-radius:14px;padding:12px;opacity:0;transition:opacity .3s;pointer-events:none}
+#toast.on{opacity:1}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes shine{to{background-position:200%}}
+</style>
+</head>
+<body>
+<main>
+<div class="logo">☕</div>
+<h1>اسم المحل</h1>
+<p class="code">🎁 كلمة الخصم: قريباً</p>
+<section id="home" class="view on">
+<button class="main" id="open">📖 تصفّح المنيو</button>
+<button class="link">💬 واتساب</button>
+<button class="link">📞 اتصل بنا</button>
+<button class="link">📸 إنستغرام</button>
+<button class="link">🎵 تيك توك</button>
+<button class="link">📍 موقعنا على خرائط جوجل</button>
+</section>
+<section id="menu" class="view">
+<button id="back">→ رجوع</button>
+<div class="tabs">
+<button data-c="coffee">☕ القهوة</button>
+<button data-c="sweet">🍰 الحلا</button>
+<button data-c="juice">🍹 العصائر</button>
+</div>
+<div id="list"></div>
+</section>
+</main>
+<dialog id="box">
+<h2 id="n"></h2>
+<p id="d"></p>
+<p><b>الأصناف: </b><span id="f"></span></p>
+<p>السعر: يُضاف قريباً</p>
+<button id="close">إغلاق</button>
+</dialog>
+<div id="toast">الرابط سيُضاف قريباً</div>
+<script>
+const menu={
+coffee:[["☕","قهوة عربية","قهوة خفيفة التحميص بالهيل.","هيل، زعفران"],["🥛","لاتيه","إسبريسو مع حليب مبخّر ورغوة ناعمة.","فانيلا، كراميل"]],
+sweet:[["🧀","كنافة","عجينة مقرمشة محشوة ومسقية بالقطر.","جبن، قشطة، فستق"],["🍰","تشيز كيك","طبقة كريمية فوق قاعدة بسكويت.","فراولة، لوتس"]],
+juice:[["🥭","عصير مانجو","مانجو طازج ومنعش.","سادة، بالحليب"],["🍓","عصير فراولة","فراولة طازجة مثلجة.","سادة، بالحليب"]]
+};
+const $=id=>document.getElementById(id);
+function view(v){
+  $('home').classList.toggle('on',v==='home');
+  $('menu').classList.toggle('on',v==='menu');
+  if(v==='home')delete document.body.dataset.t;
+}
+function show(c){
+  document.body.dataset.t=c;
+  document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+  $('list').replaceChildren(...menu[c].map(([icon,name,desc,types])=>{
+    const b=document.createElement('button');
+    b.className='item';
+    b.innerHTML='<b>'+name+'</b><span>'+icon+'</span>';
+    b.onclick=()=>{$('n').textContent=icon+' '+name;$('d').textContent=desc;$('f').textContent=types;$('box').showModal();};
+    return b;
+  }));
+}
+$('open').onclick=()=>{view('menu');show('coffee');};
+$('back').onclick=()=>view('home');
+$('close').onclick=()=>$('box').close();
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>show(b.dataset.c));
+let t;
+document.querySelectorAll('.link').forEach(b=>b.onclick=()=>{
+  $('toast').classList.add('on');
+  clearTimeout(t);
+  t=setTimeout(()=>$('toast').classList.remove('on'),1800);
+});
+</script>
+</body>
+</html>
